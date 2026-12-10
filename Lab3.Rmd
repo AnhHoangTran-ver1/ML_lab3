@@ -14,6 +14,7 @@ library(geosphere)
 
 # Assignment 1: Theoretical
 ## Question 1: What is the kernel trick?
+In linear regression with a feature map $\boldsymbol{\phi}(\mathbf{x})$, the input only enters the model through inner products $\boldsymbol{\phi}(\mathbf{x})^\top \boldsymbol{\phi}(\mathbf{x}')$ between pairs of data points. The kernel trick replaces that inner product with a kernel $\kappa(\mathbf{x}, \mathbf{x}')$ chosen directly, so $\boldsymbol{\phi}(\mathbf{x})$ never has to be constructed. For example, $\kappa(\mathbf{x}, \mathbf{x}') = (\mathbf{x}^\top \mathbf{x}')^2$ on 2D inputs equals an inner product of the quadratic features $\boldsymbol{\phi}(\mathbf{x}) = (x_1^2, \sqrt{2}\,x_1 x_2, x_2^2)$, and the squared exponential kernel $\kappa(\mathbf{x}, \mathbf{x}') = \exp\!\left(-\frac{\|\mathbf{x} - \mathbf{x}'\|^2}{2\ell^2}\right)$ corresponds to infinitely many features while still being cheap to compute. The kernel can be read as a similarity measure, so predictions become weighted combinations of the training outputs, with more similar training points weighted more heavily. The costs are an $n \times n$ kernel matrix $\mathbf{K}$, which grows with the number of data points, and the requirement that $\kappa$ be symmetric and positive semidefinite to be a valid kernel.
 
 ## Question 2: In the literature, it is common to see a formulation of SVMs that makes use of a hyperparameter C. What is the purpose of this hyperparameter?
 
