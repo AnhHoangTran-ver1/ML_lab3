@@ -246,7 +246,7 @@ gives the more realistic forecast.
 
 # Appendix: R code {-}
 
-The code below is the code that produced the results above.
+# Assignment 2
 
 ## Data, helper functions and point to predict {-}
 
