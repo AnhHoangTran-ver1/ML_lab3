@@ -1,0 +1,20 @@
+---
+title: "Computer lab 3 block 1"
+author: "albba064, tatha821, anhtr209"
+date: '`r Sys.Date()`'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.width = 7, fig.height = 5)
+library(geosphere)
+
+```
+
+# Assignment 1: Theoretical
+## Question 1: What is the kernel trick?
+
+## Question 2: In the literature, it is common to see a formulation of SVMs that makes use of a hyperparameter C. What is the purpose of this hyperparameter?
+
+## Question 3: In neural networks, what do we mean by mini-batch and epoch?
