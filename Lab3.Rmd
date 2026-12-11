@@ -411,15 +411,22 @@ points(te[,1],predict(nn_mod1,te), col="red", cex=1)
 
 ```{r, A3.2_define_activationFunctions}
 # Custom activation functions
-linear_af <- function(x) x # linear, h_1(x)= x
-ReLu_af <- function(x) ifelse(x < 0, 0, x) # ReLu, h_2(x)= max{0, x}
-softPlus_af <- function(x) log(1 + exp(x)) # softmax, h_3(x)= ln(1 +exp x)
+# linear, h_1(x)= x
+linear_af <- function(x) x 
+
+# ReLu, h_2(x)= max{0, x}
+ReLu_af <- function(x) ifelse(x < 0, 0, x) 
+# softmax, h_3(x)= ln(1 +exp x)
+softPlus_af <- function(x) log(1 + exp(x)) 
 ```
 
 ```{r, A3.2_fit_models}
-nn_mod2 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = linear_af) # linear activation function
-nn_mod3 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = ReLu_af) # ReLu activation function
-nn_mod4 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = softPlus_af) # softplus activation function
+# linear activation function
+nn_mod2 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = linear_af) 
+# ReLu activation function
+nn_mod3 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = ReLu_af) 
+# softplus activation function
+nn_mod4 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = softPlus_af) 
 ```
 
 ```{r, A3.2_plot}
@@ -504,7 +511,8 @@ colnames(hidden) <- paste0("h", 1:10)
 
 predictions <- as.vector(v[1, 1] + hidden %*% v[2:11, 1])
 
-results <- data.frame(x = x_values, round(hidden, 3), Prediction = predictions, True_Sin = sin(x_values))
+results <- data.frame(x = x_values, round(hidden, 3), 
+                      Prediction = predictions, True_Sin = sin(x_values))
 
 
 knitr::kable(results, digits = 3)
@@ -524,7 +532,8 @@ nn_3.5 <- neuralnet(Var~Sin, data = mydata, hidden = 10, threshold = 0.1)
 
 preds <- predict(nn_3.5, mydata)
 
-plot(mydata, ylim = c(min(c(mydata[,2], predict(nn_3.5, mydata))), max(c(mydata[,2], predict(nn_3.5, mydata)))))
+plot(mydata, ylim = c(min(c(mydata[,2], predict(nn_3.5, mydata))),
+                      max(c(mydata[,2], predict(nn_3.5, mydata)))))
 points(mydata[, 1], predict(nn_3.5, mydata), col = "red")
 
 ```
@@ -589,5 +598,5 @@ points(mydata[, 1], predict(nn_3.5, mydata), col = "red")
 ```
 
 ## 4.5 
-```{r A3.5, ref.label = c("A3.4"), echo = TRUE, eval = FALSE}
+```{r A3.5, ref.label = c("A3.5"), echo = TRUE, eval = FALSE}
 ```
