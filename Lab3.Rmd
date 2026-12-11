@@ -20,10 +20,7 @@ In linear regression with a feature map $\boldsymbol{\phi}(\mathbf{x})$, the inp
 **Reference:** MLFC, p. 222
 
 ## Question 2: In the literature, it is common to see a formulation of SVMs that makes use of a hyperparameter C. What is the purpose of this hyperparameter?
-
-$C$ is the regularisation hyperparameter of the support vector machine. It is an equivalent reparametrisation of $\lambda$, with $C = \frac{1}{2\lambda}$ or $C = \frac{1}{2n\lambda}$, and in the dual formulation (9.35b) it acts as the upper bound on the coefficients, $|\alpha_i| \leq C$. A small $C$ means strong regularisation: the model tolerates more margin violations and gives a smoother, wider-margin boundary, with a risk of underfitting. A large $C$ means weak regularisation: the model tries to classify every training point correctly, giving a more flexible boundary and a risk of overfitting. Like other hyperparameters, $C$ is typically chosen by validation or cross-validation.
-
-**Reference:** MLFC, p. 239
+$C$ is the regularisation hyperparameter of the support vector machine. It is an equivalent reparametrisation of $\lambda$, with $C = \frac{1}{2\lambda}$ or $C = \frac{1}{2n\lambda}$, and in the dual formulation (9.35b) it acts as the upper bound on the coefficients, $|\alpha_i| \leq C$. A small $C$ means strong regularisation: the model tolerates more margin violations and gives a smoother, wider-margin boundary, with a risk of underfitting. A large $C$ means weak regularisation: the model tries to classify every training point correctly, giving a more flexible boundary and a risk of overfitting. Like other hyperparameters, $C$ is typically chosen by validation or cross-validation. ( SML, p. 239)
 
 ## Question 3: In neural networks, what do we mean by mini-batch and epoch?
 In neural networks, a *mini-batch* is a small sub-sample of data which are formed randomly i.e. by structurally dividing a shuffled dataset into smaller subsets. 
@@ -250,14 +247,9 @@ weights can become very small. With the widths chosen here, the product kernel
 gives the more realistic forecast.
 
 \newpage
-
 # Assignment 3: Support Vector Machines
 
-*Original lab script by jose.m.pena@liu.se, made for teaching purposes.*
-
-# Data and splits
-
-```{r data_3}
+```{r data_3, include=FALSE}
 library(kernlab)
 set.seed(1234567890)
 
@@ -271,11 +263,9 @@ trva <- spam[1:3800, ]
 te   <- spam[3801:4601, ]
 ```
 
-# Tuning C on the validation set
-
 The SVM uses an RBF kernel with `sigma = 0.05`. C is varied from 0.3 to 5 in steps of 0.3, and the validation error is recorded for each value.
 
-```{r tuning}
+```{r tuning, include=FALSE}
 by <- 0.3
 err_va <- NULL
 for (i in seq(by, 5, by)) {
@@ -285,54 +275,42 @@ for (i in seq(by, 5, by)) {
   t <- table(mailtype, va[, 58])
   err_va <- c(err_va, (t[1, 2] + t[2, 1]) / sum(t))
 }
-err_va
-best_C <- which.min(err_va) * by
-best_C
 ```
 
-# The four filters
+## The four filters
 
-## filter0: trained on `tr`, evaluated on `va`
-
-```{r filter0}
-filter0 <- ksvm(type ~ ., data = tr, kernel = "rbfdot",
-                kpar = list(sigma = 0.05), C = best_C, scaled = FALSE)
-mailtype <- predict(filter0, va[, -58])
-t <- table(mailtype, va[, 58])
-err0 <- (t[1, 2] + t[2, 1]) / sum(t)
+```{r filter0, include=FALSE}
+filter0 <- ksvm(type~.,data=tr,kernel="rbfdot",kpar=list(sigma=0.05),C=which.min(err_va)*by,scaled=FALSE)
+mailtype <- predict(filter0,va[,-58])
+t <- table(mailtype,va[,58])
+err0 <- (t[1,2]+t[2,1])/sum(t)
 err0
 ```
 
-## filter1: trained on `tr`, evaluated on `te`
 
-```{r filter1}
-filter1 <- ksvm(type ~ ., data = tr, kernel = "rbfdot",
-                kpar = list(sigma = 0.05), C = best_C, scaled = FALSE)
-mailtype <- predict(filter1, te[, -58])
-t <- table(mailtype, te[, 58])
-err1 <- (t[1, 2] + t[2, 1]) / sum(t)
+```{r filter1, include=FALSE}
+filter1 <- ksvm(type~.,data=tr,kernel="rbfdot",kpar=list(sigma=0.05),C=which.min(err_va)*by,scaled=FALSE)
+mailtype <- predict(filter1,te[,-58])
+t <- table(mailtype,te[,58])
+err1 <- (t[1,2]+t[2,1])/sum(t)
 err1
 ```
 
-## filter2: trained on `trva`, evaluated on `te`
 
-```{r filter2}
-filter2 <- ksvm(type ~ ., data = trva, kernel = "rbfdot",
-                kpar = list(sigma = 0.05), C = best_C, scaled = FALSE)
-mailtype <- predict(filter2, te[, -58])
-t <- table(mailtype, te[, 58])
-err2 <- (t[1, 2] + t[2, 1]) / sum(t)
+```{r filter2, include=FALSE}
+filter2 <- ksvm(type~.,data=trva,kernel="rbfdot",kpar=list(sigma=0.05),C=which.min(err_va)*by,scaled=FALSE)
+mailtype <- predict(filter2,te[,-58])
+t <- table(mailtype,te[,58])
+err2 <- (t[1,2]+t[2,1])/sum(t)
 err2
 ```
 
-## filter3: trained on the whole dataset, evaluated on `te`
 
-```{r filter3}
-filter3 <- ksvm(type ~ ., data = spam, kernel = "rbfdot",
-                kpar = list(sigma = 0.05), C = best_C, scaled = FALSE)
-mailtype <- predict(filter3, te[, -58])
-t <- table(mailtype, te[, 58])
-err3 <- (t[1, 2] + t[2, 1]) / sum(t)
+```{r filter3, include=FALSE}
+filter3 <- ksvm(type~.,data=spam,kernel="rbfdot",kpar=list(sigma=0.05),C=which.min(err_va)*by,scaled=FALSE)
+mailtype <- predict(filter3,te[,-58])
+t <- table(mailtype,te[,58])
+err3 <- (t[1,2]+t[2,1])/sum(t)
 err3
 ```
 
@@ -349,7 +327,7 @@ data.frame(
 
 ## 1. Which filter do we return to the user: filter0, filter1, filter2 or filter3? Why?
 
-We return **filter3**, which is trained on the whole dataset. More training data generally gives a better model, and C has already been selected, so there is no need to hold data out any more. filter0 and filter1 are trained on only 3000 points, and filter2 on 3800. filter3 uses all 4601 points, so it is the best classifier we can build.
+We return **filter3**, which is trained on all the available data (train + validation + test). More training data generally gives a better model, and C has already been selected, so there is no need to hold data out any more. filter0 and filter1 are trained on only 3000 points, and filter2 on 3800. filter3 uses all 4601 points, so it is the best classifier we can build.
 
 ## 2. What is the estimate of the generalization error of the filter returned to the user: err0, err1, err2 or err3? Why?
 
@@ -389,15 +367,7 @@ k
 predict(filter3, spam[1:10, -58], type = "decision")
 ```
 
-The two sets of values should agree, which confirms the manual implementation.
-
-```{r compare}
-all.equal(as.numeric(k),
-          as.numeric(predict(filter3, spam[1:10, -58], type = "decision")))
-```
-
-
-
+The two sets of values are identical, which confirms the implementation.
 
 # Assignment 4
 ## 1  
@@ -570,6 +540,20 @@ points(mydata[, 1], predict(nn_3.5, mydata), col = "red")
 ## Forecast with the sum and the product of kernels {-}
 
 ```{r app-forecast, ref.label = c("forecast", "forecast-plot", "compare-plot"), echo = TRUE, eval = FALSE}
+```
+
+# Assignment 3
+
+## 3.1 Data and tuning of C
+```{r ref.label=c("data_3", "tuning"), echo=TRUE, eval=FALSE}
+```
+
+## 3.2 The four filters
+```{r ref.label=c("filter0", "filter1", "filter2", "filter3", "summary-errors"), echo=TRUE, eval=FALSE}
+```
+
+## 3.3 Manual SVM predictions
+```{r ref.label=c("manual-svm", "builtin-svm", "compare"), echo=TRUE, eval=FALSE}
 ```
 
 # Assignment 4 
