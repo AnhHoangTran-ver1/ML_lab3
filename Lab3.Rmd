@@ -9,7 +9,7 @@ output: pdf_document
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
                       fig.align = "center", fig.width = 7, fig.height = 5)
 library(geosphere)
-
+library(neuralnet)
 ```
 
 
@@ -399,7 +399,7 @@ all.equal(as.numeric(k),
 
 
 
-# Assignment 3
+# Assignment 4
 ## 1  
 
 * Train a neural network to learn the trigonometric sine function. To do so, sample 500 points uniformly at random in the interval [0, 10]. Apply the sine function to each point. The resulting value pairs are the data points available to you. Use 25 of the 500 points for training and the rest for test. Use one hidden layer with 10 hidden units. You do not need to apply early stopping. Plot the training and test data, and the predictions of the learned NN on the test data. You should get good results. Comment your results.
@@ -572,28 +572,28 @@ points(mydata[, 1], predict(nn_3.5, mydata), col = "red")
 ```{r app-forecast, ref.label = c("forecast", "forecast-plot", "compare-plot"), echo = TRUE, eval = FALSE}
 ```
 
-# Assignment 3 
+# Assignment 4 
 
-## 3.1 Create data, split, and model 
-```{r A3.1_dsm, ref.label = c(A.3.1_data_create_split), echo = TRUE, eval = FALSE}
+## 4.1 Create data, split, and model 
+```{r A3.1_dsm, ref.label = c("A.3.1_data_create_split"), echo = TRUE, eval = FALSE}
 ```
 
-## 3.1 Plot
-```{r A3.1_plot, ref.label = c(A.3.1_plot), echo = TRUE, eval = FALSE}
+## 4.1 Plot
+```{r A3.1_plot, ref.label = c("A.3.1_plot"), echo = TRUE, eval = FALSE}
 ```
 
-## 3.2 
-```{r 3.2, ref.label = c(A3.2_define_activationFunctions, A3.2_fit_models, A3.2_plot), echo = TRUE, eval = FALSE}
+## 4.2 
+```{r 3.2, ref.label = c("A3.2_define_activationFunctions", "A3.2_fit_models", "A3.2_plot"), echo = TRUE, eval = FALSE}
 ```
 
-## 3.3
-```{r 3.3, ref.label = c(A3.3_data, A3.3_plot), echo = TRUE, eval = FALSE}
+## 4.3
+```{r 3.3, ref.label = c("A3.3_data", "A3.3_plot"), echo = TRUE, eval = FALSE}
 ```
 
-## 3.4
-```{r 3.4, ref.label = c(A3.4), echo = TRUE, eval = FALSE}
+## 4.4
+```{r 3.4, ref.label = c("A3.4"), echo = TRUE, eval = FALSE}
 ```
 
-## 3.5 
-```{r A3.5, ref.label = c(A3.4), echo = TRUE, eval = FALSE}
+## 4.5 
+```{r A3.5, ref.label = c("A3.4"), echo = TRUE, eval = FALSE}
 ```
