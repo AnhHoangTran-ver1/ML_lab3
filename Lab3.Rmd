@@ -16,15 +16,16 @@ library(neuralnet)
 # Assignment 1: Theoretical
 ## Question 1: What is the kernel trick?
 In linear regression with a feature map $\boldsymbol{\phi}(\mathbf{x})$, the input only enters the model through inner products $\boldsymbol{\phi}(\mathbf{x})^\top \boldsymbol{\phi}(\mathbf{x}')$ between pairs of data points. The kernel trick replaces that inner product with a kernel $\kappa(\mathbf{x}, \mathbf{x}')$ chosen directly, so $\boldsymbol{\phi}(\mathbf{x})$ never has to be constructed. For example, $\kappa(\mathbf{x}, \mathbf{x}') = (\mathbf{x}^\top \mathbf{x}')^2$ on 2D inputs equals an inner product of the quadratic features $\boldsymbol{\phi}(\mathbf{x}) = (x_1^2, \sqrt{2}\,x_1 x_2, x_2^2)$, and the squared exponential kernel $\kappa(\mathbf{x}, \mathbf{x}') = \exp\!\left(-\frac{\|\mathbf{x} - \mathbf{x}'\|^2}{2\ell^2}\right)$ corresponds to infinitely many features while still being cheap to compute. The kernel can be read as a similarity measure, so predictions become weighted combinations of the training outputs, with more similar training points weighted more heavily. The costs are an $n \times n$ kernel matrix $\mathbf{K}$, which grows with the number of data points, and the requirement that $\kappa$ be symmetric and positive semidefinite to be a valid kernel.
-
 **Reference:** MLFC, p. 222
 
 ## Question 2: In the literature, it is common to see a formulation of SVMs that makes use of a hyperparameter C. What is the purpose of this hyperparameter?
-$C$ is the regularisation hyperparameter of the support vector machine. It is an equivalent reparametrisation of $\lambda$, with $C = \frac{1}{2\lambda}$ or $C = \frac{1}{2n\lambda}$, and in the dual formulation (9.35b) it acts as the upper bound on the coefficients, $|\alpha_i| \leq C$. A small $C$ means strong regularisation: the model tolerates more margin violations and gives a smoother, wider-margin boundary, with a risk of underfitting. A large $C$ means weak regularisation: the model tries to classify every training point correctly, giving a more flexible boundary and a risk of overfitting. Like other hyperparameters, $C$ is typically chosen by validation or cross-validation. ( SML, p. 239)
+$C$ is the regularisation hyperparameter of the support vector machine. It is an equivalent reparametrisation of $\lambda$, with $C = \frac{1}{2\lambda}$ or $C = \frac{1}{2n\lambda}$, and in the dual formulation (9.35b) it acts as the upper bound on the coefficients, $|\alpha_i| \leq C$. A small $C$ means strong regularisation: the model tolerates more margin violations and gives a smoother, wider-margin boundary, with a risk of underfitting. A large $C$ means weak regularisation: the model tries to classify every training point correctly, giving a more flexible boundary and a risk of overfitting. Like other hyperparameters, $C$ is typically chosen by validation or cross-validation. 
+**Reference:** MLFC, p. 239
 
 ## Question 3: In neural networks, what do we mean by mini-batch and epoch?
 In neural networks, a *mini-batch* is a small sub-sample of data which are formed randomly i.e. by structurally dividing a shuffled dataset into smaller subsets. 
-The term *epoch* in this context refers to a *complete pass through of training data*. Once an algorithm has run through all mini-baches and consequently the whole training dataset—thats one epoch. After each epoch, the dataset may be re-shuffled and devided into new mini-baches. This process is repeted for a pre-determined amount of epochs, but can be stopped early. (SML, page 129)
+The term *epoch* in this context refers to a *complete pass through of training data*. Once an algorithm has run through all mini-baches and consequently the whole training dataset—thats one epoch. After each epoch, the dataset may be re-shuffled and devided into new mini-baches. This process is repeted for a pre-determined amount of epochs, but can be stopped early. 
+**Reference:** MLFC, page 129
 
 \newpage
 
@@ -189,6 +190,42 @@ res <- data.frame(Time = times, Sum = round(temp, 2), Product = round(temp_prod,
 res
 ```
 
+## Comparison of the sum and the product of kernels
+
+With the sum of kernels the predictions range from
+`r round(min(temp), 2)` to `r round(max(temp), 2)` degrees, a variation of
+`r round(max(temp) - min(temp), 2)` degrees over the day. With the product of
+kernels they range from `r round(min(temp_prod), 2)` to
+`r round(max(temp_prod), 2)` degrees, a variation of
+`r round(max(temp_prod) - min(temp_prod), 2)` degrees. Both forecasts therefore
+show a similar daily pattern, and the product gives slightly lower temperatures
+(on average `r round(mean(temp_prod), 2)` degrees compared with
+`r round(mean(temp), 2)` degrees for the sum).
+
+The two results differ because the kernels are combined in different ways:
+
+- **The sum acts like an "or".** A measurement gets a large weight if *any one*
+  of the three kernels is large. A measurement from a station in northern Sweden
+  at the same hour, or one from a nearby station in July, still gets a weight of
+  about 1 (out of a maximum of 3). Many such partly relevant measurements
+  therefore contribute to the weighted average. The daily shape of the sum
+  forecast comes mainly from the hour kernel, so it reflects the average daily
+  cycle over all stations and seasons rather than the conditions near the point
+  of interest in early November.
+- **The product acts like an "and".** A measurement only gets a large weight if it
+  is close in space, in season *and* in hour of the day. If one of the kernels is
+  close to 0, the whole weight is close to 0. The forecast is therefore based on
+  fewer but more relevant measurements. The product of Gaussian kernels is itself
+  a Gaussian kernel on the combined scaled distance, which is the usual way to
+  build a kernel over several inputs.
+
+The downside of the product is that fewer measurements effectively contribute, so
+its predictions have higher variance, and with too narrow widths almost all
+weights can become very small. Without the true temperatures for this date and
+place, we cannot say which forecast is more accurate. However, the product is the
+more reasonable way to combine the kernels, because it only relies on
+measurements that are similar in all three respects.
+
 ```{r forecast-plot, fig.width = 9, fig.height = 3.5, out.width = "100%", fig.cap = "Predicted temperatures on 2013-11-04 with the sum (left) and the product (right) of the kernels"}
 par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
 
@@ -205,48 +242,19 @@ axis(1, at = hours)
 par(mfrow = c(1, 1))
 ```
 
-```{r compare-plot, fig.width = 6, fig.height = 4, fig.cap = "Sum and product of kernels on the same scale"}
+```{r compare-plot, fig.width = 6, fig.height = 3.6, out.width = "75%", fig.cap = "Sum and product of kernels on the same scale"}
+par(mar = c(4, 4, 1, 1))
 plot(hours, temp, type = "o", col = "blue", pch = 16,
      ylim = range(c(temp, temp_prod)), xaxt = "n",
      xlab = "Hour", ylab = "Predicted temperature")
 lines(hours, temp_prod, type = "o", col = "red", pch = 16)
 axis(1, at = hours)
 legend("topright", legend = c("Sum", "Product"),
-       col = c("blue", "red"), lty = 1, pch = 16)
+       col = c("blue", "red"), lty = 1, pch = 16, cex = 0.8)
 ```
 
-## Comparison of the sum and the product of kernels
-
-With the sum of kernels the predictions range from
-`r round(min(temp), 2)` to `r round(max(temp), 2)` degrees, so they vary by only
-`r round(max(temp) - min(temp), 2)` degrees over the day. With the product of
-kernels they range from `r round(min(temp_prod), 2)` to
-`r round(max(temp_prod), 2)` degrees, a variation of
-`r round(max(temp_prod) - min(temp_prod), 2)` degrees.
-
-The two results differ because the kernels are combined in different ways:
-
-- **The sum acts like an "or".** A measurement gets a large weight if *any one*
-  of the three kernels is large. A measurement from a station in northern Sweden
-  at the same hour, or one from a nearby station in July, still gets a weight of
-  about 1 (out of a maximum of 3). Since there are very many such partly relevant
-  measurements, they dominate the weighted average, and the prediction is pulled
-  towards the overall mean temperature of the data. The result is a flat curve
-  with little daily variation.
-- **The product acts like an "and".** A measurement only gets a large weight if it
-  is close in space, in season *and* in hour of the day. If one of the kernels is
-  close to 0, the whole weight is close to 0. Only truly similar measurements
-  contribute, so the predictions follow the daily temperature cycle (cold at night,
-  warmest in the early afternoon) at a level that is reasonable for early November.
-  The product of Gaussian kernels is itself a Gaussian kernel on the combined
-  scaled distance, which is the usual way to build a kernel over several inputs.
-
-The downside of the product is that fewer measurements effectively contribute, so
-its predictions have higher variance, and with too narrow widths almost all
-weights can become very small. With the widths chosen here, the product kernel
-gives the more realistic forecast.
-
 \newpage
+
 # Assignment 3: Support Vector Machines
 
 ```{r data_3, include=FALSE}
@@ -368,6 +376,8 @@ predict(filter3, spam[1:10, -58], type = "decision")
 ```
 
 The two sets of values are identical, which confirms the implementation.
+
+\newpage
 
 # Assignment 4
 ## 1  
