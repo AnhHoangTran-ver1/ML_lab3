@@ -26,7 +26,8 @@ $C$ is the regularisation hyperparameter of the support vector machine. It is an
 **Reference:** MLFC, p. 239
 
 ## Question 3: In neural networks, what do we mean by mini-batch and epoch?
-
+In neural networks, a *mini-batch* is a small sub-sample of data which are formed randomly i.e. by structurally dividing a shuffled dataset into smaller subsets. 
+The term *epoch* in this context refers to a *complete pass through of training data*. Once an algorithm has run through all mini-baches and consequently the whole training dataset—thats one epoch. After each epoch, the dataset may be re-shuffled and devided into new mini-baches. This process is repeted for a pre-determined amount of epochs, but can be stopped early. (SML, page 129)
 
 \newpage
 
@@ -396,6 +397,160 @@ all.equal(as.numeric(k),
 ```
 
 
+
+
+# Assignment 3
+## 1  
+
+* Train a neural network to learn the trigonometric sine function. To do so, sample 500 points uniformly at random in the interval [0, 10]. Apply the sine function to each point. The resulting value pairs are the data points available to you. Use 25 of the 500 points for training and the rest for test. Use one hidden layer with 10 hidden units. You do not need to apply early stopping. Plot the training and test data, and the predictions of the learned NN on the test data. You should get good results. Comment your results.
+
+
+```{r, A.3.1_data_create_split}
+set.seed(1234567890)
+Var <- runif(500, 0, 10)
+mydata <- data.frame(Var, Sin=sin(Var))
+tr <- mydata[1:25,] # Training
+te <- mydata[26:500,] # Test
+
+# model 
+nn_mod1 <- neuralnet(Sin~Var, data = tr, hidden = 10)  
+```
+
+```{r, A.3.1_plot}
+# Plot of the training data (black), test data (blue), and predictions (red)
+plot(tr, cex=2)
+points(te, col = "blue", cex=1)
+points(te[,1],predict(nn_mod1,te), col="red", cex=1)
+```
+
+**Comment:** the predictions from the neuralnet-model (red) are on the whole good. There is a slight deviation from observed, test data (blue) for input data $\simeq5$ which might be explained by limited/no training data (black cirles) for values between $\sim5-7$. 
+
+## 2.
+
+* In question (1), you used the default logistic (a.k.a. sigmoid) activation function, i.e. act.fct = "logistic". Repeat question (1) with the following custom activation functions: h1(x)= x, h2(x)= max{0, x} and h3(x)= ln(1 +exp x) (a.k.a. linear, ReLU and softplus). See the help file of the neuralnet package to learn how to use custom activation functions. Plot and comment your results.
+
+```{r, A3.2_define_activationFunctions}
+# Custom activation functions
+linear_af <- function(x) x # linear, h_1(x)= x
+ReLu_af <- function(x) ifelse(x < 0, 0, x) # ReLu, h_2(x)= max{0, x}
+softPlus_af <- function(x) log(1 + exp(x)) # softmax, h_3(x)= ln(1 +exp x)
+```
+
+```{r, A3.2_fit_models}
+nn_mod2 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = linear_af) # linear activation function
+nn_mod3 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = ReLu_af) # ReLu activation function
+nn_mod4 <- neuralnet(Sin~Var, data = tr, hidden = 10, act.fct = softPlus_af) # softplus activation function
+```
+
+```{r, A3.2_plot}
+par(mfrow = c(2, 2))
+
+# original/default (sigmoid)
+
+plot(te, col = "blue", cex=1, xlim = c(0, 10), ylim = c(-1, 1))
+points(te[,1],predict(nn_mod1,te), col="orange", cex=1)
+points(tr, cex=2, col = "red")
+title("Default (sigmoid)")
+
+# linear activation function 
+plot(te, col = "blue", cex=1, xlim = c(0, 10), ylim = c(-1, 1))
+points(te[,1],predict(nn_mod2,te), col="orange", cex=1)
+points(tr, cex=2, col = "red")
+title("Linear")
+
+# ReLu
+plot(te, col = "blue", cex=1, xlim = c(0, 10), ylim = c(-1, 1))
+points(te[,1],predict(nn_mod3,te), col="orange", cex=1)
+points(tr, cex=2, col = "red")
+title("ReLu")
+
+# softplus
+plot(te, col = "blue", cex=1, xlim = c(0, 10), ylim = c(-1, 1))
+points(te[,1],predict(nn_mod4,te), col="orange", cex=1)
+points(tr, cex=2, col = "red")
+title("Softplus")
+par(mfrow=c(1, 1))
+```
+
+* **Comment:** out of the three custom activation functions, **softplus** ($h_3(x)= ln(1 +exp(x))$, bottom right in figure) was the best and preformed similarly to the *default-sigmoid model* (top left —see also 3.1) where the predictions (orange) follow the observed data (blue) and cover the training observations (red circle) well. The **linear activation function (top right) performed the worst**— it completely failed to capture the non-linear relationship in the data, resulting in  poor predictions. Not really surprising, sinse a network using only linear activation functions can only represent a linear relationship no matter how many hidden units you use. **ReLu (bottom left) provided a slight improvement from the linear activation function** as it introduces non-linearity into the model. However, it still failed to capture the sine function satisfactorily. This may be due to its piecewise-**linear** nature, which makes less suited to approximating smooth, "wave-like" continuous functions.
+
+## 3. 
+* Sample 500 points uniformly at random in the interval [0, 50], and apply the sine function to each point. Use the NN learned in question (1) to predict the sine function value for these new 500 points. You should get mixed results. Plot and comment your results.
+
+```{r, A3.3_data}
+set.seed(1234567890)
+Var_3 <- runif(500, 0, 50)
+mydata_3 <- data.frame(Var = Var_3, Sin=sin(Var_3))
+```
+
+```{r, A3.3_plot}
+plot(mydata_3[,1],predict(nn_mod1,mydata_3), col="red", cex=1)
+points(mydata_3, col = "blue", cex=1)
+```
+
+* **Comment:** The model seems to preform well for input values between 1 and 10, and then diverge and converge to a value (-9.488691) well outside the sin-function for larger values.
+
+## 4. 
+
+* In question (3), the predictions seem to converge to some value. Explain why this happens. To answer this question, you may need to get access to the weights of the NN learned. You can do it by running nn or nn$weights where nn is the NN learned.
+
+The simple explanation is that we are trying to predict values outside the range of values that the model was trained on. The weights in the model were learned using input values between 0 and 10. Each hidden unit in the hidden layer calculates a weighted combination of its input and a bias before applying the activation function. Formally, we can write this (in vector notation) as:
+$$q = h(W_{}^{(1)}x + b^{(1)})$$
+where $h(z) = \text{sigmoid activation function} = \frac{1}{1 + e^{-z}}, z =$ and $W^{(1)}$ and $b^{(1)}$ represent the input weights and biases of the hidden units, respectively.
+For increasingly large x; $z = W^{(1)}x + b^{(1)}  \to \pm\infty \implies \frac{1}{1 + e^{z}} \to 1 \text{ if } sign(W^{(1)}) \text{ is positive and 0 if negative}$. The output from hidden units therfore eventually become constant for large enough x, unless we have suitable input weights. The final output of the network is calculated as:
+
+
+$\hat{y}=W^{(2)}q+b^{(2)}$
+
+where $W^{(2)}$ represents the output weights and $b^{(2)}$ the output bias. Since the hidden unit outputs eventually become constant, the final prediction also approaches a constant value, as it is simply a linear combination of these outputs and a fixed bias.
+
+The table below shows the activation outputs for each hidden unit ($h(1)-h(10)$), the predictions and true values from the sin-function for increasing input values (x). 
+
+```{r, A3.4}
+
+w <- nn_mod1$weights[[1]][[1]] # row 1: input bias, row 2: input weights
+v <- nn_mod1$weights[[1]][[2]] # output weights, OBS: v[1, 1]= output bias
+
+x_values <- c(1, 5, 10, 30, 50, 100, 1000, 10000)
+
+hidden <- t(sapply(x_values, function(x) {
+  1 / (1 + exp(-(w[1, ] + w[2, ] * x))) # sigmoid activation function
+  }))
+
+
+
+colnames(hidden) <- paste0("h", 1:10)
+
+
+predictions <- as.vector(v[1, 1] + hidden %*% v[2:11, 1])
+
+results <- data.frame(x = x_values, round(hidden, 3), Prediction = predictions, True_Sin = sin(x_values))
+
+
+knitr::kable(results, digits = 3)
+```
+
+In this particluar case and model, only hidden units 3 and 10 *approach* 1 as x increases, the rest approach 0. The output therefore converges to/becomes 
+$$\hat{y}(x\to\infty) = v_0 + v_3 + v_{10} = -0.8273-15.2547+6.4413 = \boxed{-9.6407}$$ , where **$b^{(2)}$ $\simeq$ -0.827 is the output bias** (think intercept) and **$v_3$ $\simeq$ -15.255 and  $v_{10}$ $\simeq$ 6.441** are the **output weights** associated with hidden unit 3 and 10, respectively.  
+
+## 5. 
+
+* Sample 500 points uniformly at random in the interval [0, 10], and apply the sine function to each point. Use all these points as training points for learning a NN that tries to predict x from sin(x) i.e. unlike before when the goal was to predict sin(x) from x. Use the learned NN to predict the training data. You should get bad results. Plot and comment your results. Help: Some people get a convergence error in this question. It can be solved by stopping the training before reaching convergence by setting threshold = 0.1.
+
+```{r, A3.5}
+# Why sample again, it's the same data as 3.1? 
+# Used threshold = 0.1, because we did indeed gat convergence issue
+nn_3.5 <- neuralnet(Var~Sin, data = mydata, hidden = 10, threshold = 0.1)
+
+preds <- predict(nn_3.5, mydata)
+
+plot(mydata, ylim = c(min(c(mydata[,2], predict(nn_3.5, mydata))), max(c(mydata[,2], predict(nn_3.5, mydata)))))
+points(mydata[, 1], predict(nn_3.5, mydata), col = "red")
+
+```
+* **Comment:** indeed a horrible fit, the predictions (red) are way off from observed data (black, train data) but there seems to be a repeating pattern. This is most likely due to the input being constrained to the range of the sine function [-1, 1], while the output has a range of 0 to 10. There exist multiple output values for the same input-sine value (not a one-to-one relationship), hence the pattern. 
+
+
 \newpage
 
 # Appendix: R code {-}
@@ -417,3 +572,28 @@ all.equal(as.numeric(k),
 ```{r app-forecast, ref.label = c("forecast", "forecast-plot", "compare-plot"), echo = TRUE, eval = FALSE}
 ```
 
+# Assignment 3 
+
+## 3.1 Create data, split, and model 
+```{r A3.1_dsm, ref.label = c(A.3.1_data_create_split), echo = TRUE, eval = FALSE}
+```
+
+## 3.1 Plot
+```{r A3.1_plot, ref.label = c(A.3.1_plot), echo = TRUE, eval = FALSE}
+```
+
+## 3.2 
+```{r 3.2, ref.label = c(A3.2_define_activationFunctions, A3.2_fit_models, A3.2_plot), echo = TRUE, eval = FALSE}
+```
+
+## 3.3
+```{r 3.3, ref.label = c(A3.3_data, A3.3_plot), echo = TRUE, eval = FALSE}
+```
+
+## 3.4
+```{r 3.4, ref.label = c(A3.4), echo = TRUE, eval = FALSE}
+```
+
+## 3.5 
+```{r A3.5, ref.label = c(A3.4), echo = TRUE, eval = FALSE}
+```
